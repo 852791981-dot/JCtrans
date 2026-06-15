@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027曼谷会议 — JCtrans Event</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f5f5f7;--card:#fff;--card2:#fafafa;--text:#1d1d1f;--text2:#86868b;--text3:#aeaeb2;
+  --accent:#0071e3;--green:#34c759;--orange:#ff9f0a;--red:#ff3b30;--purple:#af52de;
+  --divider:#e5e5ea;--r-sm:12px;--r-md:18px;--r-lg:26px;--r-xl:32px;
+  --sh-sm:0 1px 3px rgba(0,0,0,.04);--sh-md:0 4px 24px rgba(0,0,0,.06);--sh-lg:0 12px 48px rgba(0,0,0,.1);
+}
+[data-theme="dark"]{
+  --bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--text:#f5f5f7;--text2:#98989d;--text3:#636366;
+  --divider:#2c2c2e;--sh-sm:0 1px 3px rgba(0,0,0,.3);--sh-md:0 4px 24px rgba(0,0,0,.5);--sh-lg:0 12px 48px rgba(0,0,0,.6);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;min-height:100vh;transition:background .4s,color .4s}
+
+.hdr{position:fixed;top:0;left:0;right:0;z-index:100;height:52px;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);background:rgba(245,245,247,.75);border-bottom:1px solid var(--divider);display:flex;align-items:center;justify-content:space-between;padding:0 44px}
+[data-theme="dark"] .hdr{background:rgba(0,0,0,.75)}
+.hl{display:flex;align-items:center;gap:12px}
+.hlogo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5e5ce6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:-.5px}
+.htitle{font-size:13px;font-weight:600;letter-spacing:-.2px;color:var(--text)}
+.hr{display:flex;align-items:center;gap:28px}
+.pnav{display:flex;align-items:center;gap:12px}
+.plabel{font-size:12px;color:var(--text2);font-weight:500}
+.dots{display:flex;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--divider);transition:all .4s cubic-bezier(.4,0,.2,1);cursor:pointer}
+.dot.active{background:var(--accent);width:26px;border-radius:5px}
+.tbtn{width:36px;height:36px;border-radius:50%;border:none;background:var(--card);box-shadow:var(--sh-sm);cursor:pointer;font-size:16px;color:var(--text);transition:all .25s;display:flex;align-items:center;justify-content:center}
+.tbtn:hover{box-shadow:var(--sh-md);transform:scale(1.05)}
+
+.container{max-width:1200px;margin:0 auto;padding:80px 36px 64px}
+.page{display:none;animation:fadeSlide .45s cubic-bezier(.4,0,.2,1)}
+.page.active{display:block}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+.slabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--accent);margin-bottom:10px}
+.ptitle{font-size:48px;font-weight:800;letter-spacing:-2px;line-height:1.05;margin-bottom:10px}
+.psub{font-size:16px;color:var(--text2);font-weight:400;margin-bottom:44px;line-height:1.6;max-width:720px}
+
+.card{background:var(--card);border-radius:var(--r-lg);padding:32px 36px;box-shadow:var(--sh-sm);border:1px solid transparent;transition:all .35s}
+.card:hover{border-color:var(--divider);box-shadow:var(--sh-md)}
+.card-p{background:var(--card);border-radius:var(--r-xl);padding:40px 44px;box-shadow:var(--sh-md);border:1px solid var(--divider)}
+.card2{background:var(--card2)}
+.ctitle{font-size:18px;font-weight:700;letter-spacing:-.4px;margin-bottom:6px}
+.cdesc{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:32px}
+.kpic{background:var(--card);border-radius:var(--r-md);padding:26px 18px;box-shadow:var(--sh-sm);text-align:center;border:1px solid transparent;transition:all .35s}
+.kpic:hover{border-color:var(--divider);box-shadow:var(--sh-lg);transform:translateY(-3px)}
+.kv{font-size:38px;font-weight:900;letter-spacing:-2px;line-height:1;margin-bottom:8px}
+.ku{font-size:18px;font-weight:400}.kl{font-size:11px;color:var(--text2);font-weight:500}
+.c-ac{color:var(--accent)}.c-gr{color:var(--green)}.c-or{color:var(--orange)}.c-re{color:var(--red)}
+
+.chart-wrap{position:relative}
+.ch-trend{height:420px}
+
+.col2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.col3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.l2-1{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+.l1-2{display:grid;grid-template-columns:1fr 1.2fr;gap:20px}
+.l1-1{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+.points{list-style:none}
+.points li{padding:6px 0;font-size:13px;line-height:1.7;display:flex;gap:12px;align-items:flex-start}
+.points li::before{content:'·';color:var(--accent);font-weight:900;font-size:20px;line-height:1.2;flex-shrink:0}
+.insight{border-left:4px solid var(--accent);padding:16px 22px;margin-top:18px;background:rgba(0,113,227,.025);border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:13px;line-height:1.8}
+[data-theme="dark"] .insight{background:rgba(77,166,255,.04)}
+.insight strong{color:var(--accent)}
+
+.hl-num{font-weight:800;color:var(--accent)}
+
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:flex;align-items:center;gap:6px;background:rgba(0,113,227,.07);color:var(--accent);padding:6px 14px;border-radius:20px;font-size:11px;font-weight:600}
+[data-theme="dark"] .tag{background:rgba(77,166,255,.1)}
+.tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+/* NPS */
+.nps-center{display:flex;flex-direction:column;align-items:center;text-align:center}
+.nps-ring-w{position:relative;width:170px;height:170px;margin-bottom:8px}
+.nps-ring-w canvas{position:absolute;top:0;left:0}
+.nps-cnt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.nps-big{font-size:48px;font-weight:900;letter-spacing:-2px;background:linear-gradient(135deg,#0071e3,#34c759);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+[data-theme="dark"] .nps-big{background:linear-gradient(135deg,#4da6ff,#30d158);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nps-sub{font-size:12px;color:var(--text2);font-weight:500;margin-top:4px}
+.nps-bar-w{width:100%;max-width:280px;margin-top:10px}
+.nps-track{height:8px;border-radius:4px;background:var(--divider);position:relative;overflow:visible}
+.nps-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#0071e3,#34c759);position:relative}
+[data-theme="dark"] .nps-fill{background:linear-gradient(90deg,#4da6ff,#30d158)}
+.nps-fill::after{content:'▼';position:absolute;right:-8px;top:-16px;font-size:12px;color:var(--accent)}
+.nps-labs{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:5px}
+.nps-trend{display:flex;gap:28px;justify-content:center;margin-top:12px}
+.nti{text-align:center}.nty{font-size:10px;color:var(--text3);font-weight:600}.ntv{font-size:18px;font-weight:800;letter-spacing:-.5px}
+
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qcard{padding:16px 20px;border-radius:var(--r-md);background:rgba(0,113,227,.02);border:1px solid var(--divider)}
+[data-theme="dark"] .qcard{background:rgba(77,166,255,.02)}
+.qt{font-size:13px;line-height:1.7;color:var(--text);font-style:italic;margin-bottom:8px}
+.qt .hl2{color:var(--green);font-weight:700;font-style:normal}
+[data-theme="dark"] .qt .hl2{color:#30d158}
+.qa{font-size:11px;color:var(--text2);font-weight:600;font-style:normal}
+
+.mgrid{display:flex;flex-wrap:wrap;gap:8px}
+.mbadge{padding:6px 16px;border-radius:18px;font-size:10px;font-weight:600;background:rgba(0,113,227,.06);color:var(--accent);border:1px solid rgba(0,113,227,.12)}
+[data-theme="dark"] .mbadge{background:rgba(77,166,255,.08);border-color:rgba(77,166,255,.2)}
+.erow{display:flex;gap:24px;margin-top:12px}
+.eitem{text-align:center}.enum{font-size:26px;font-weight:800;letter-spacing:-1px;color:var(--accent)}.eu{font-size:14px}.elabel{font-size:10px;color:var(--text2);font-weight:500;margin-top:2px}
+
+.accent-d{height:3px;background:linear-gradient(90deg,var(--accent),var(--green),var(--orange));border-radius:2px;margin-top:20px;opacity:.35}
+
+.vl-head{display:flex;align-items:flex-end;gap:20px}
+.vl-num{font-size:72px;font-weight:900;letter-spacing:-4px;background:linear-gradient(135deg,#0071e3,#34c759);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+[data-theme="dark"] .vl-num{background:linear-gradient(135deg,#4da6ff,#30d158);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.vl-label{font-size:15px;color:var(--text2);font-weight:500;padding-bottom:16px}
+
+@media(max-width:900px){
+  .kpi-grid{grid-template-columns:repeat(3,1fr)}.col2,.col3,.l2-1,.l1-2,.l1-1{grid-template-columns:1fr}
+  .ptitle{font-size:34px}.tgrid{grid-template-columns:1fr}.container{padding:72px 16px 40px}.hdr{padding:0 16px}
+  .vl-num{font-size:48px}.ch-trend{height:300px}
+}
+@media(max-width:600px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}.vl-num{font-size:36px}
+}
+</style>
+</head>
+<body data-theme="light">
+
+<header class="hdr">
+  <div class="hl"><div class="hlogo">JC</div><span class="htitle">2027 曼谷会议</span></div>
+  <div class="hr">
+    <div class="pnav">
+      <span class="plabel" id="pageLabel">1 / 2</span>
+      <div class="dots" id="pageDots"><span class="dot active" data-page="1"></span><span class="dot" data-page="2"></span></div>
+    </div>
+    <button class="tbtn" id="themeToggle">☀</button>
+  </div>
+</header>
+
+<div class="container">
+
+<!-- ======================== PAGE 1 ======================== -->
+<div class="page active" id="page1">
+  <div class="slabel">Part 01</div>
+  <h1 class="ptitle">JCtrans Event 品牌介绍</h1>
+  <p class="psub">交洽会 · 博览会 · 联合参展 · 商务考察 · 行业论坛 · 商学院 · 俱乐部 —— 国际物流行业领先的全球性会议品牌，依托 JCtrans APP 实现一对一精准商务匹配</p>
+
+  <div class="kpi-grid">
+    <div class="kpic"><div class="kv c-ac">160<span class="ku">+</span></div><div class="kl">覆盖国家与地区</div></div>
+    <div class="kpic"><div class="kv c-gr">60,000<span class="ku">+</span></div><div class="kl">累计参会人数</div></div>
+    <div class="kpic"><div class="kv c-or">580,000<span class="ku">+</span></div><div class="kl">商务洽谈机会</div></div>
+    <div class="kpic"><div class="kv c-re">300<span class="ku">+</span></div><div class="kl">行业演讲嘉宾</div></div>
+    <div class="kpic"><div class="kv c-ac">50<span class="ku">+</span></div><div class="kl">全球行业活动</div></div>
+  </div>
+
+  <!-- Trend chart - Dashboard unified version with Bangkok golden highlight -->
+  <div class="card-p" style="margin-bottom:24px">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-bottom:8px">
+      <div>
+        <div class="ctitle" style="font-size:22px">21 届从未中断 · 规模首破 4,200 人</div>
+        <div class="cdesc">所有会议统一展示 · 曼谷/芭提雅场次金色节点突出 · 数据来源：2026会后报告</div>
+      </div>
+      <div class="vl-head">
+        <div class="vl-num">4,200</div>
+        <div class="vl-label">2026·曼谷<br>历史峰值</div>
+      </div>
+    </div>
+    <!-- KPI snapshot row -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
+      <div style="text-align:center;padding:12px 8px;background:var(--card2);border-radius:var(--r-sm)">
+        <div style="font-size:24px;font-weight:900;color:var(--accent);letter-spacing:-1px">276</div>
+        <div style="font-size:10px;color:var(--text2);font-weight:600">起点（2008上海）</div>
+      </div>
+      <div style="text-align:center;padding:12px 8px;background:var(--card2);border-radius:var(--r-sm)">
+        <div style="font-size:24px;font-weight:900;color:var(--accent);letter-spacing:-1px">1,307</div>
+        <div style="font-size:10px;color:var(--text2);font-weight:600">首破千（2017宁波）</div>
+      </div>
+      <div style="text-align:center;padding:12px 8px;background:var(--card2);border-radius:var(--r-sm)">
+        <div style="font-size:24px;font-weight:900;color:var(--accent);letter-spacing:-1px">2,571</div>
+        <div style="font-size:10px;color:var(--text2);font-weight:600">首破 2,500（2024曼谷）</div>
+      </div>
+      <div style="text-align:center;padding:12px 8px;background:rgba(255,159,10,.06);border-radius:var(--r-sm)">
+        <div style="font-size:24px;font-weight:900;color:var(--orange);letter-spacing:-1px">4,200</div>
+        <div style="font-size:10px;color:var(--orange);font-weight:600">新纪录（2026曼谷）</div>
+      </div>
+    </div>
+    <div class="chart-wrap ch-trend">
+      <canvas id="historyChart"></canvas>
+      <div style="display:flex;gap:24px;margin-top:12px;align-items:center;font-size:11px;color:var(--text2);padding-left:8px">
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:var(--accent)"></span>其他场次</span>
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:var(--orange);box-shadow:0 0 6px rgba(255,159,10,.4)"></span>曼谷 / 芭提雅场次</span>
+      </div>
+    </div>
+    <div class="tags" style="margin-top:16px">
+      <span class="tag">2008 上海 276 人起步</span>
+      <span class="tag">2017 首破 1,000</span>
+      <span class="tag" style="background:rgba(255,159,10,.08);color:var(--orange)">2024 曼谷 2,571</span>
+      <span class="tag" style="background:rgba(255,159,10,.08);color:var(--orange)">2025 曼谷 4,019</span>
+      <span class="tag" style="background:rgba(255,159,10,.08);color:var(--orange)">2026 曼谷 4,200</span>
+    </div>
+  </div>
+
+  <div class="l2-1">
+    <div class="card card2">
+      <div class="ctitle">规模增长对您意味着更多匹配机会</div>
+      <ul class="points">
+        <li><strong>市场验证品牌：</strong>08 年从 276 人起步，17 年不间断办到 4,200 人。一个能持续 21 届的会议品牌，说明每一次参会者都带回了真实的商业回报，才会反复参加。您参加的不是"试试看"的新活动，而是被全球货代反复验证有效的获客节点。</li>
+        <li><strong>双线覆盖全球货源：</strong>海外场（芭提雅/曼谷/吉隆坡/伊斯坦布尔/迪拜/多哈）与国内场（上海/广州/宁波/重庆）互为补充。无论您需要开发东南亚买家、中东货主还是欧洲代理，都有对应场次的高质量参会者聚集。</li>
+        <li><strong>规模越大，匹配效率越高：</strong>4,200 人的池子里，按航线/货种/区域筛选后，每位参会者至少可匹配 20–50 家高意向合作企业。JCtrans APP 一对一预约机制确保您的 3 天时间花在最值得谈的客户身上。</li>
+      </ul>
+    </div>
+    <div class="card card2">
+      <div class="ctitle">为什么曼谷是 JCtrans 海外主场</div>
+      <ul class="points">
+        <li><strong>举办次数最多：</strong>曼谷是 JCtrans Event 海外落地次数最多的城市，2027 年将第四次举办——持续落地意味每一届的参会者满意度都在驱动主办方回归。</li>
+        <li><strong>地理即流量：</strong>位于东南亚中心，3–5 小时航程覆盖中国、印度、东南亚三大货代核心市场。对亚洲货代而言，曼谷是出行成本最低、签证最便利的海外参会目的地。</li>
+        <li><strong>物流枢纽加成：</strong>曼谷港、林查班港年吞吐量持续增长，泰国作为东盟物流枢纽地位日益强化，参会天然附带实地考察价值。</li>
+        <li><strong>会展配套成熟：</strong>相比新兴会议城市，曼谷的酒店、中英文服务、航班覆盖密度均为东南亚顶级——客户参会的后勤门槛降到最低。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="accent-d"></div>
+</div>
+
+<!-- ======================== PAGE 2 ======================== -->
+<div class="page" id="page2">
+  <div class="slabel">Part 02</div>
+  <h1 class="ptitle">为何 2027 曼谷值得投入</h1>
+  <p class="psub">全年规模最大 · 执行经验最成熟的海外场次 · 以下数据回答：这场会对您的业务到底有什么用</p>
+
+  <!-- Growth snapshot - rates only -->
+  <div class="card-p" style="margin-bottom:24px">
+    <div class="ctitle" style="font-size:20px">曼谷三年趋势：量 · 质 · 价三重跃升</div>
+    <div class="cdesc">基于最近三届曼谷会议内部复盘数据，仅展示变化趋势（绝对值为内部运营数据不予公开）</div>
+    <div class="col3" style="margin-bottom:24px">
+      <div style="text-align:center;padding:20px 8px">
+        <div style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:10px">参会规模</div>
+        <div style="font-size:44px;font-weight:900;letter-spacing:-2px;color:var(--accent)">+42.5%</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:6px">两年增长</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:8px">年复合 19.3%</div>
+      </div>
+      <div style="text-align:center;padding:20px 8px">
+        <div style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:10px">参会企业数</div>
+        <div style="font-size:44px;font-weight:900;letter-spacing:-2px;color:var(--green)">+24.3%</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:6px">两年增长</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:8px">年复合 11.5%</div>
+      </div>
+      <div style="text-align:center;padding:20px 8px">
+        <div style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:10px">NPS 推荐值</div>
+        <div style="font-size:44px;font-weight:900;letter-spacing:-2px;color:var(--purple)">+53.6%</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:6px">两年提升</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:8px">口碑驱动复购</div>
+      </div>
+    </div>
+    <div class="col3">
+      <div style="text-align:center;padding:20px 8px">
+        <div style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:10px">会员占比</div>
+        <div style="font-size:44px;font-weight:900;letter-spacing:-2px;color:var(--orange)">+5.2%</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:6px">两年提升</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:8px">老客户复购率持续走高</div>
+      </div>
+      <div style="text-align:center;padding:20px 8px">
+        <div style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:10px">首次参会人数占比</div>
+        <div style="font-size:44px;font-weight:900;letter-spacing:-2px;color:var(--accent)">60.1%</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:6px">超六成是新面孔</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:8px">数据来源：2026会后报告</div>
+      </div>
+      <div style="text-align:center;padding:20px 8px">
+        <div style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:10px">企业单价</div>
+        <div style="font-size:44px;font-weight:900;letter-spacing:-2px;color:var(--green)">+45.6%</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:6px">两年提升</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:8px">价值获市场认可</div>
+      </div>
+    </div>
+    <div class="insight" style="margin-top:20px">
+      <p><strong>对货代客户的核心信号：</strong>规模 ↑42.5%、企业 ↑24.3%、单价 ↑45.6% 三项指标同时快速上涨——经济学上称为"量价齐升"，只在供给不足、需求旺盛的市场出现。翻译成商业语言：<em>参会者愿意支付更高价格、来了更多企业、每家企业满意度还在持续攀升</em>。您的客户现在入场，面对的是一个仍在高速扩张的匹配池。同时，年均 450+ 新企业入场意味着不会每年遇到同一批老面孔——新客户中，可能就有您的下一个大客户。</p>
+    </div>
+  </div>
+
+  <!-- Global enterprise distribution map -->
+  <div class="card-p" style="margin-bottom:24px">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-bottom:4px">
+      <div>
+        <div class="ctitle" style="font-size:20px">参会企业全球分布：六大洲全覆盖</div>
+        <div class="cdesc">2026 曼谷会后报告 · 企业总数 2,018 家 · 覆盖六大洲 120+ 国家/地区</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:32px;font-weight:900;color:var(--accent);letter-spacing:-1.5px;line-height:1">2,018</div>
+        <div style="font-size:11px;color:var(--text2);font-weight:600">参会企业总数</div>
+      </div>
+    </div>
+    <div class="insight" style="padding:16px 20px;font-size:12px">
+      <strong>三年趋势解读：</strong>亚洲企业净增 504 家（+63.2%），占比从 2024 年的 59.3% 升至 2026 年的 64.5%——货代匹配池核心圈持续扩大。增量最快区域是<strong>南美洲（+108.5%）</strong>和<strong>北美洲（+92.9%）</strong>，跨太平洋/跨大西洋航线需求加速涌入。欧洲基本持平（-3.9%），全球参会重心向亚太和美洲双极聚拢。
+    </div>
+  </div>
+
+  <!-- NPS + Country TOP10 -->
+  <div class="l1-2" style="margin-bottom:24px">
+    <div class="card">
+      <div class="nps-center">
+        <div class="ctitle" style="text-align:center;width:100%">推荐意愿：口碑见证品质</div>
+        <div class="cdesc" style="text-align:center;width:100%;margin-bottom:4px">"愿意向同行推荐 JCtrans Event 吗？"</div>
+        <div class="nps-ring-w"><canvas id="npsRing" width="170" height="170"></canvas><div class="nps-cnt"><div class="nps-big">63.6</div><div class="nps-sub">曼谷场次</div></div></div>
+        <div class="nps-bar-w">
+          <div class="nps-track"><div class="nps-fill" style="width:90.9%"></div></div>
+          <div class="nps-labs"><span>0</span><span>30 杰出</span><span>63.6</span><span>70 世界一流</span></div>
+        </div>
+        <div class="nps-trend">
+          <div class="nti"><div class="nty">2024</div><div class="ntv">41.4</div></div>
+          <div style="color:var(--text3);padding-top:6px">→</div>
+          <div class="nti"><div class="nty">2025</div><div class="ntv">58.6</div></div>
+          <div style="color:var(--text3);padding-top:6px">→</div>
+          <div class="nti"><div class="nty">2026</div><div class="ntv" style="color:var(--accent);font-size:22px">63.6</div></div>
+        </div>
+        <p style="font-size:11px;color:var(--text2);margin-top:12px;line-height:1.7">参考：Apple NPS ≈ 72。曼谷场次已进入全球顶级服务体验梯队，三年跃升 53.6%，每一位客户都是会议品质的背书。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle">TOP10 来源国：您的客户藏在哪个市场</div>
+      <div class="cdesc">2026 曼谷参会企业来源国排名，按企业数降序</div>
+      <div class="chart-wrap" style="height:250px"><canvas id="countryChart"></canvas></div>
+      <div class="insight" style="margin-top:12px;padding:12px 18px;font-size:12px">
+        <strong>为什么这些国家最多？对您意味着什么：</strong><br>
+        · <strong>中国 369 + 印度 263 = 632</strong>，全球最大的制造业与贸易经济体，也是全球最密集的货代需求来源。对接这两国企业，等于对接最丰富的货源与航线。<br>
+        · <strong>东南亚三国（泰国 147 + 马来西亚 98 + 越南 81）= 326</strong>，就在曼谷周边，企业参会成本最低、意愿最高。开发东南亚航线或东盟跨境陆运，这里是最高效的一站式窗口。<br>
+        · <strong>美国 143 家第四</strong>，跨太平洋航线全球最繁忙。他们愿飞 15+ 小时来曼谷，正因为在本地找不到如此集中的亚洲合作伙伴——您主动出击的机会就在这里。
+      </div>
+    </div>
+  </div>
+
+  <!-- Region + media/testimonials -->
+  <div class="l1-1" style="margin-bottom:24px">
+    <div class="card">
+      <div class="ctitle">新兴市场加速入场：全球覆盖六大洲</div>
+      <div class="cdesc">六大洲参会企业数三年变化（2024→2026）</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="regionChart"></canvas></div>
+      <div class="insight" style="margin-top:12px;padding:12px 18px;font-size:12px">
+        <strong>机会信号：</strong><br>
+        · <strong>北美洲三年增长 106%</strong>——北美货代对接高客单价跨太平洋/跨大西洋航线。他们飞越大半个地球来曼谷，正因为在欧美本地展会找不到如此高效的亚洲对接方式。<br>
+        · <strong>非洲增长 50%</strong>——非洲是外贸与基建物流增速最快的新兴市场。来参会的非洲企业往往处于业务扩张期，合作意愿极强。<br>
+        · <strong>一场会覆盖六大洲</strong>，开拓任何新市场都有现成的当地合作对象。
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card">
+        <div class="ctitle">不只是谈生意 — 全球品牌曝光</div>
+        <div class="cdesc">以赞助商/展商身份出席，企业 LOGO 随以下媒体获得全球级曝光</div>
+        <div class="mgrid">
+          <span class="mbadge">Forbes 福布斯</span><span class="mbadge">Yahoo! Finance</span><span class="mbadge">Business Wire</span>
+          <span class="mbadge">PR Newswire</span><span class="mbadge">BENZINGA</span><span class="mbadge">FOX8</span>
+          <span class="mbadge">StreetInsider</span><span class="mbadge">网易科技</span>
+        </div>
+        <div class="erow">
+          <div class="eitem"><div class="enum">380<span class="eu">万+</span></div><div class="elabel">全球曝光</div></div>
+          <div class="eitem"><div class="enum">210<span class="eu">万+</span></div><div class="elabel">海外曝光</div></div>
+          <div class="eitem"><div class="enum">170<span class="eu">万+</span></div><div class="elabel">国内曝光</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ctitle">参会者真实反馈</div>
+        <div class="cdesc">商业转化是最好的推荐理由</div>
+        <div class="tgrid">
+          <div class="qcard"><div class="qt">这次回来……<span class="hl2">现场就成交了 2 个 BOOKING</span></div><div class="qa">2026 曼谷参会者</div></div>
+          <div class="qcard"><div class="qt">What impressed me most was the level of collaboration and openness across such a diverse international community.</div><div class="qa">ARUN KANJOKAL, AVAYA TRADING</div></div>
+          <div class="qcard"><div class="qt">危险品这一块的专注，够专业，<span class="hl2">还是有很多机会可以合作的</span></div><div class="qa">2026 曼谷参会者</div></div>
+          <div class="qcard"><div class="qt">The conference was very well organized … we are pleased with how the JC Trans team managed everything.</div><div class="qa">2026 曼谷参会者邮件</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Closing -->
+  <div class="card-p">
+    <div class="ctitle" style="font-size:16px">无论您是 ——</div>
+    <ul class="points" style="margin-top:10px">
+      <li>深耕平台多年、每次都参会的<span class="hl-num">老会员</span>：曼谷匹配池的规模和质量每年都在提升，新面孔持续涌入，老客户同样有新机会。</li>
+      <li>刚加入平台、想快速打开局面的<span class="hl-num">新会员</span>：一次曼谷会议的影响力，可能超过半年线上推广。</li>
+      <li>还没有加入平台、正在考察的<span class="hl-num">非会员</span>：21 届会议、4,200 人规模、63.6 NPS——放在任何行业都足够有说服力。</li>
+    </ul>
+    <p style="margin-top:16px;font-size:14px;font-weight:700;color:var(--accent)">2027 曼谷会议，JCtrans Event 全年最大、最成熟、最值得参加的一场会。</p>
+  </div>
+  <div class="accent-d"></div>
+</div>
+
+</div>
+
+<script>
+// roundRect polyfill
+if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){if(typeof r==='number')r={tl:r,tr:r,br:r,bl:r};this.beginPath();this.moveTo(x+r.tl,y);this.lineTo(x+w-r.tr,y);this.quadraticCurveTo(x+w,y,x+w,y+r.tr);this.lineTo(x+w,y+h-r.br);this.quadraticCurveTo(x+w,y+h,x+w-r.br,y+h);this.lineTo(x+r.bl,y+h);this.quadraticCurveTo(x,y+h,x,y+h-r.bl);this.lineTo(x,y+r.tl);this.quadraticCurveTo(x,y,x+r.tl,y);this.closePath();};}
+
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+let isDark=false;
+function updateThemeUI(){
+  isDark=body.getAttribute('data-theme')==='dark';
+  toggle.textContent=isDark?'☾':'☀';
+  updateCT(isDark);
+  drawNpsRing();
+}
+toggle.addEventListener('click',()=>{
+  body.setAttribute('data-theme',isDark?'light':'dark');
+  updateThemeUI();
+});
+
+let cp=1;
+const dots=document.querySelectorAll('.dot'),pages=document.querySelectorAll('.page'),pl=document.getElementById('pageLabel');
+function showPage(n){
+  cp=n;pages.forEach((p,i)=>p.classList.toggle('active',i+1===n));
+  dots.forEach((d,i)=>d.classList.toggle('active',i+1===n));
+  pl.textContent=n+' / 2';
+}
+dots.forEach(d=>d.addEventListener('click',()=>showPage(+d.dataset.page)));
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'&&cp<2)showPage(cp+1);
+  if(e.key==='ArrowLeft'&&cp>1)showPage(cp-1);
+});
+
+function tc(){return isDark?'#98989d':'#86868b';}
+function gc(){return isDark?'rgba(255,255,255,.06)':'rgba(0,0,0,.05)';}
+function ac(){return isDark?'#4da6ff':'#0071e3';}
+function gn(){return isDark?'#30d158':'#34c759';}
+
+// ============================================================
+// HISTORY CHART — Unified single line, golden Bangkok points, all value labels
+// 21 data points, merged domestic+overseas into single series
+// ============================================================
+const hlabs=['08上海','13上海','14上海','15广州','16广州','17芭提雅','17宁波','18曼谷','18重庆','19吉隆坡','19广州','23芭提雅','23伊斯坦.','23上海','24曼谷','24广州','24多哈','25曼谷','25迪拜','25上海','26曼谷'];
+const hDom=[276,345,458,632,849,null,1307,null,1573,null,1797,null,null,2061,null,2120,null,null,null,1980,null];
+const hOvr=[null,null,null,null,null,537,null,826,null,1352,null,2207,462,null,2571,null,616,4019,1237,null,4200];
+const hValues=hDom.map((v,i)=>v!==null?v:hOvr[i]);
+const bkkIdxSet=new Set([5,7,11,14,17,20]); // 芭提雅+曼谷场次
+const hCtx=document.getElementById('historyChart').getContext('2d');
+
+const hGrad=hCtx.createLinearGradient(0,0,0,420);hGrad.addColorStop(0,'rgba(0,113,227,.1)');hGrad.addColorStop(1,'rgba(0,113,227,0)');
+
+// Label plugin — value badges on all points
+const labelPlugin={
+  id:'hLabels',
+  afterDatasetsDraw(chart){
+    const {ctx,scales:{x,y}}=chart;
+    ctx.save();
+    hValues.forEach((v,i)=>{
+      if(v===null)return;
+      const px=x.getPixelForValue(i),py=y.getPixelForValue(v);
+      const isBkk=bkkIdxSet.has(i);
+      const text=v.toString();
+      ctx.font='bold 9px Inter';
+      const tw=ctx.measureText(text).width;
+      ctx.fillStyle=isBkk?'rgba(255,159,10,.88)':'rgba(0,113,227,.85)';
+      ctx.beginPath();ctx.roundRect(px-tw/2-5,py-24,tw+10,16,4);ctx.fill();
+      ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(text,px,py-16);
+    });
+    ctx.restore();
+  }
+};
+
+const hChart=new Chart(hCtx,{
+  type:'line',
+  data:{labels:hlabs,datasets:[{
+    data:hValues,
+    borderColor:ac(),
+    backgroundColor:hGrad,
+    borderWidth:3,
+    tension:.32,
+    fill:true,
+    pointRadius:ctx=>bkkIdxSet.has(ctx.dataIndex)?6:3,
+    pointHoverRadius:ctx=>bkkIdxSet.has(ctx.dataIndex)?11:7,
+    pointBackgroundColor:ctx=>bkkIdxSet.has(ctx.dataIndex)?'#ff9f0a':'#0071e3',
+    pointBorderColor:ctx=>bkkIdxSet.has(ctx.dataIndex)?'#fff':'#0071e3',
+    pointBorderWidth:ctx=>bkkIdxSet.has(ctx.dataIndex)?3:0,
+    spanGaps:false
+  }]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    interaction:{mode:'nearest',intersect:false},
+    plugins:{
+      legend:{display:false},
+      tooltip:{backgroundColor:isDark?'#3a3a3c':'#1d1d1f',titleFont:{family:'Inter',size:12,weight:'600'},bodyFont:{family:'Inter',size:13},cornerRadius:8,padding:14,callbacks:{label:ctx=>(bkkIdxSet.has(ctx.dataIndex)?'曼谷/芭提雅 ':'')+ctx.raw+' 人'}}
+    },
+    scales:{
+      x:{grid:{display:false},ticks:{font:{family:'Inter',size:9},color:tc(),maxRotation:55}},
+      y:{grid:{color:gc()},ticks:{font:{family:'Inter',size:10},color:tc(),callback:v=>v>=1000?(v/1000).toFixed(1)+'k':v},beginAtZero:true,max:5000}
+    }
+  },
+  plugins:[labelPlugin]
+});
+
+// ===== Country Chart =====
+const cLabels=['中国','印度','泰国','美国','马来西亚','越南','土耳其','阿联酋','韩国','孟加拉国'];
+const cValues=[369,263,147,143,98,81,76,68,65,57];
+const cCtx=document.getElementById('countryChart').getContext('2d');
+const cChart=new Chart(cCtx,{
+  type:'bar',
+  data:{labels:cLabels,datasets:[{
+    data:cValues,backgroundColor:ctx=>{const i=ctx.index;return i<2?'rgba(0,113,227,.88)':i<4?'rgba(0,113,227,.4)':'rgba(0,113,227,.15)';},
+    borderColor:isDark?'rgba(77,166,255,.5)':'rgba(0,113,227,.5)',borderWidth:1,borderRadius:6,borderSkipped:false
+  }]},
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:isDark?'#3a3a3c':'#1d1d1f',cornerRadius:8,padding:10,callbacks:{label:ctx=>ctx.raw+' 家企业'}}},
+    scales:{
+      x:{grid:{color:gc()},ticks:{font:{family:'Inter',size:10},color:tc(),callback:v=>v+'家'}},
+      y:{grid:{display:false},ticks:{font:{family:'Inter',size:12,weight:'500'},color:tc()}}
+    }
+  }
+});
+
+// ===== Region Chart =====
+const rLabels=['亚洲','欧洲','北美洲','非洲','南美洲','大洋洲'];
+const r24=[797,305,98,61,47,36];   // 2024曼谷会后报告 第5页
+const r25=[1292,254,140,58,123,42]; // 2025曼谷会后报告 第5页
+const r26=[1301,293,189,82,98,55];  // 2026曼谷会后报告 第5页
+const rCtx=document.getElementById('regionChart').getContext('2d');
+const rChart=new Chart(rCtx,{
+  type:'bar',
+  data:{labels:rLabels,datasets:[
+    {label:'2024',data:r24,backgroundColor:'rgba(0,113,227,.2)',borderColor:'rgba(0,113,227,.3)',borderWidth:1,borderRadius:5,borderSkipped:false},
+    {label:'2025',data:r25,backgroundColor:'rgba(0,113,227,.4)',borderColor:'rgba(0,113,227,.55)',borderWidth:1,borderRadius:5,borderSkipped:false},
+    {label:'2026',data:r26,backgroundColor:'rgba(0,113,227,.72)',borderColor:ac(),borderWidth:1,borderRadius:5,borderSkipped:false}
+  ]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{
+      legend:{position:'top',labels:{usePointStyle:true,padding:18,font:{family:'Inter',size:10},color:tc(),boxWidth:6}},
+      tooltip:{backgroundColor:isDark?'#3a3a3c':'#1d1d1f',cornerRadius:8,padding:10,callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw+' 家'}}
+    },
+    scales:{
+      x:{grid:{display:false},ticks:{font:{family:'Inter',size:11,weight:'500'},color:tc()}},
+      y:{grid:{color:gc()},ticks:{font:{family:'Inter',size:10},color:tc(),callback:v=>v+'家'}}
+    }
+  }
+});
+
+// ===== NPS Ring =====
+function drawNpsRing(){
+  const cv=document.getElementById('npsRing'),ctx=cv.getContext('2d');
+  const w=cv.width,h=cv.height,cx=w/2,cy=h/2,r=74,lw=9;
+  ctx.clearRect(0,0,w,h);
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle=isDark?'#2c2c2e':'#e5e5ea';ctx.lineWidth=lw;ctx.lineCap='round';ctx.stroke();
+  const end=-Math.PI/2+(63.6/100)*Math.PI*2;
+  const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,isDark?'#4da6ff':'#0071e3');g.addColorStop(1,isDark?'#30d158':'#34c759');
+  ctx.beginPath();ctx.arc(cx,cy,r,-Math.PI/2,end);ctx.strokeStyle=g;ctx.lineWidth=lw;ctx.lineCap='round';ctx.stroke();
+}
+
+function updateCT(d){
+  const t=d?'#98989d':'#86868b';const g=d?'rgba(255,255,255,.06)':'rgba(0,0,0,.05)';
+  [hChart,cChart,rChart].forEach(c=>{
+    if(c.options.scales.x.ticks)c.options.scales.x.ticks.color=t;
+    if(c.options.scales.y.ticks)c.options.scales.y.ticks.color=t;
+    if(c.options.scales.x.grid)c.options.scales.x.grid.color=g;
+    if(c.options.scales.y.grid)c.options.scales.y.grid.color=g;
+    if(c.options.plugins.legend)c.options.plugins.legend.labels.color=t;
+    c.options.plugins.tooltip.backgroundColor=d?'#3a3a3c':'#1d1d1f';
+    c.update();
+  });
+}
+
+drawNpsRing();
+updateThemeUI();
+</script>
+</body>
+</html>
